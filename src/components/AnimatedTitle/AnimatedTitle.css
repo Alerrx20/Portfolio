@@ -1,0 +1,29 @@
+/* ── Animated hero title ── */
+.hero-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.hero-title .line { display: block; overflow: hidden; padding-bottom: 0.05em; }
+.hero-title .word {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  animation: word-up 900ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.hero-title .iri {
+  background: var(--holo);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+  animation: word-up 900ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards, holo-shift 8s linear infinite;
+}
+
+@keyframes word-up {
+  to { transform: translateY(0); opacity: 1; }
+}

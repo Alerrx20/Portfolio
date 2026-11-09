@@ -1,0 +1,1 @@
+export { SlabCard } from './SlabCard';

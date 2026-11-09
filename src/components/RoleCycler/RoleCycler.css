@@ -1,0 +1,44 @@
+/* ── Role cycler ── */
+.role-cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--fg-2);
+  text-transform: uppercase;
+}
+.role-cycle .label { color: var(--fg-3); }
+
+.role-track-wrap {
+  position: relative;
+  height: 22px;
+  min-width: 240px;
+  overflow: hidden;
+}
+.role-track {
+  position: relative;
+  height: 100%;
+}
+.role-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--gold-1);
+  will-change: transform, opacity;
+}
+.role-item .marker {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--gold-1);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--gold-glow);
+  font-style: normal;
+  flex-shrink: 0;
+}

@@ -1,0 +1,83 @@
+/* ── Hero section ── */
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 48px;
+  padding: 56px 48px 72px;
+  align-items: center;
+  min-height: calc(100vh - 68px);
+  position: relative;
+}
+.hero-left { display: flex; flex-direction: column; gap: 22px; max-width: 600px; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 11px; color: var(--fg-2);
+  text-transform: uppercase; letter-spacing: 0.18em;
+}
+.eyebrow .bar  { width: 28px; height: 1px; background: var(--gold-2); }
+.eyebrow .cert {
+  padding: 3px 8px;
+  border: 1px solid var(--gold-3);
+  border-radius: 999px;
+  color: var(--gold-1);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.hero-sub {
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--fg-2);
+  max-width: 520px;
+  margin: 0;
+  opacity: 0; animation: fade-in 800ms 700ms forwards;
+}
+
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 32px;
+  margin-top: 6px;
+  opacity: 0; animation: fade-in 800ms 900ms forwards;
+}
+.hero-meta .m-label {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--fg-3); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.hero-meta .m-value {
+  font-family: var(--serif); font-weight: 600; font-size: 26px;
+  letter-spacing: 0.02em; margin-top: 4px;
+  background: var(--gold);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.cta-row {
+  display: flex; gap: 12px;
+  margin-top: 8px;
+  opacity: 0; animation: fade-in 800ms 1100ms forwards;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 22px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; border: 1px solid transparent;
+  transition: transform 200ms, background 200ms;
+}
+.btn-primary {
+  background: linear-gradient(180deg, #ffeaa4, #c69a47 70%, #80591e);
+  color: #1a1206; font-weight: 700;
+  box-shadow: 0 4px 24px rgba(243,215,122,0.18), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line-2); }
+.btn-ghost:hover { background: rgba(255,255,255,0.05); }
+
+@keyframes fade-in { to { opacity: 1; } }
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; gap: 48px; padding: 48px 24px 72px; }
+}

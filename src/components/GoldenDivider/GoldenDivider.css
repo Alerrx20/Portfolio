@@ -1,0 +1,174 @@
+/* ============ Golden Divider ============ */
+.golden-divider {
+  width: 100%;
+  position: relative;
+}
+
+.golden-divider__container {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  overflow: visible;
+}
+
+/* ===== Base lines ===== */
+.golden-divider__line-left,
+.golden-divider__line-right {
+  position: absolute;
+  top: calc(50% - 2px);
+  height: 1px;
+  animation: gd-line-breathe 4s ease-in-out infinite;
+}
+
+.golden-divider__line-left {
+  left: 0;
+  right: calc(50% + 10px);
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(139,105,20,0.15) 10%,
+    rgba(184,134,11,0.4) 40%,
+    rgba(218,165,32,0.8) 75%,
+    #ffd700 100%
+  );
+}
+
+.golden-divider__line-right {
+  left: calc(50% + 10px);
+  right: 0;
+  background: linear-gradient(90deg,
+    #ffd700 0%,
+    rgba(218,165,32,0.8) 25%,
+    rgba(184,134,11,0.4) 60%,
+    rgba(139,105,20,0.15) 90%,
+    transparent 100%
+  );
+  animation-delay: 2s;
+}
+
+@keyframes gd-line-breathe {
+  0%, 100% { box-shadow: 0 0 3px rgba(255,215,0,0.15), 0 0 1px rgba(255,215,0,0.1); }
+  50%      { box-shadow: 0 0 8px rgba(255,215,0,0.4), 0 0 20px rgba(255,200,60,0.1); }
+}
+
+/* ===== Light streak — travels outward from diamond ===== */
+.golden-divider__line-left::before,
+.golden-divider__line-right::before {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  width: 80px;
+  height: 4px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.golden-divider__line-left::before {
+  right: 0;
+  background: linear-gradient(270deg,
+    transparent 0%,
+    rgba(255,240,160,0.3) 20%,
+    rgba(255,248,200,0.7) 45%,
+    rgba(255,255,255,0.85) 50%,
+    rgba(255,248,200,0.7) 55%,
+    rgba(255,240,160,0.3) 80%,
+    transparent 100%
+  );
+  filter: blur(0.5px);
+  animation: gd-streak-left 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.golden-divider__line-right::before {
+  left: 0;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,240,160,0.3) 20%,
+    rgba(255,248,200,0.7) 45%,
+    rgba(255,255,255,0.85) 50%,
+    rgba(255,248,200,0.7) 55%,
+    rgba(255,240,160,0.3) 80%,
+    transparent 100%
+  );
+  filter: blur(0.5px);
+  animation: gd-streak-right 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes gd-streak-left {
+  0%   { right: 0%; opacity: 0; width: 40px; }
+  8%   { opacity: 0.9; width: 80px; }
+  70%  { opacity: 0.3; width: 50px; }
+  100% { right: calc(100% - 50px); opacity: 0; width: 30px; }
+}
+
+@keyframes gd-streak-right {
+  0%   { left: 0%; opacity: 0; width: 40px; }
+  8%   { opacity: 0.9; width: 80px; }
+  70%  { opacity: 0.3; width: 50px; }
+  100% { left: calc(100% - 50px); opacity: 0; width: 30px; }
+}
+
+/* ===== Secondary shimmer wave ===== */
+.golden-divider__line-left::after,
+.golden-divider__line-right::after {
+  content: '';
+  position: absolute;
+  top: -0.5px;
+  width: 120px;
+  height: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.golden-divider__line-left::after {
+  right: 30%;
+  background: radial-gradient(ellipse, rgba(255,248,220,0.5) 0%, transparent 70%);
+  animation: gd-shimmer-left 3s ease-in-out 2.5s infinite;
+}
+
+.golden-divider__line-right::after {
+  left: 30%;
+  background: radial-gradient(ellipse, rgba(255,248,220,0.5) 0%, transparent 70%);
+  animation: gd-shimmer-right 3s ease-in-out 2.5s infinite;
+}
+
+@keyframes gd-shimmer-left {
+  0%, 100% { opacity: 0; right: 20%; }
+  15%      { opacity: 0.6; }
+  50%      { opacity: 0.3; }
+  85%      { opacity: 0; right: 70%; }
+}
+
+@keyframes gd-shimmer-right {
+  0%, 100% { opacity: 0; left: 20%; }
+  15%      { opacity: 0.6; }
+  50%      { opacity: 0.3; }
+  85%      { opacity: 0; left: 70%; }
+}
+
+/* ===== Diamond ===== */
+.golden-divider__diamond {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.golden-divider__diamond svg {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  animation: gd-diamond-glow 3s ease-in-out infinite;
+}
+
+@keyframes gd-diamond-glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 3px rgba(212,175,55,0.3))
+           drop-shadow(0 0 6px rgba(212,175,55,0.15));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(255,215,80,0.7))
+           drop-shadow(0 0 16px rgba(255,200,60,0.3))
+           drop-shadow(0 0 30px rgba(255,190,40,0.1));
+  }
+}

@@ -1,0 +1,13 @@
+/* ── Footer ── */
+.foot {
+  border-top: 1px solid var(--line);
+  padding: 24px 56px;
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 10px;
+  color: var(--fg-3); letter-spacing: 0.12em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .foot { padding: 18px 24px; flex-wrap: wrap; gap: 8px; }
+}

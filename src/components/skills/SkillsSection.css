@@ -1,0 +1,866 @@
+/* ─────────────────────────────────────────────
+   SKILLS SECTION — premium HUD trading cards
+   ───────────────────────────────────────────── */
+
+/* ── Section shell ── */
+.skills-section {
+  position: relative;
+  padding: 80px 48px 100px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.skills-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 50% at 50% -10%,
+      rgba(243, 200, 80, 0.06) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 20% 80%,
+      rgba(92, 212, 255, 0.04) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 80% 60%,
+      rgba(196, 92, 255, 0.04) 0%,
+      transparent 60%
+    );
+  pointer-events: none;
+}
+
+/* ── Two-column body ── */
+.skills-body {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 48px;
+  align-items: start;
+  margin-bottom: 56px;
+}
+
+/* ── Left column — header ── */
+.skills-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-top: 8px;
+}
+
+.skills-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-3);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.skills-eyebrow-bar {
+  width: 24px;
+  height: 1px;
+  background: var(--gold-2);
+}
+
+.skills-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(32px, 4.5vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+
+.skills-title .accent {
+  background: var(--holo);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+  animation:
+    word-up 900ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+    holo-shift 8s linear infinite;
+}
+
+.skills-subtitle {
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--fg-2);
+  max-width: 520px;
+  margin: 0 0 32px;
+}
+
+/* Rarity legend */
+.skills-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.legend-dot--legendary {
+  background: #f3d77a;
+  box-shadow: 0 0 10px rgba(243, 200, 80, 0.9);
+}
+.legend-dot--epic {
+  background: #c45cff;
+  box-shadow: 0 0 10px rgba(196, 92, 255, 0.9);
+}
+.legend-dot--rare {
+  background: #5cd4ff;
+  box-shadow: 0 0 10px rgba(92, 212, 255, 0.9);
+}
+
+.legend-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.legend-desc {
+  font-family: var(--display);
+  font-size: 11px;
+  color: var(--fg-3);
+  line-height: 1.4;
+}
+
+/* Signature quote */
+.skills-signature {
+  margin-top: 40px;
+  font-family: var(--display);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--fg-3);
+  font-style: italic;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── Grid (right column) ── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  position: relative;
+  align-self: start;
+}
+
+/* ── Card wrapper (perspective + initial hidden state) ── */
+.sc-wrap {
+  position: relative;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+  opacity: 0; /* revealed by GSAP */
+}
+
+/* ── Ambient glow (behind card) ── */
+.sc-ambient {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--rc-glow) 0%, transparent 65%);
+  pointer-events: none;
+  opacity: 0.45;
+  filter: blur(16px);
+  z-index: 0;
+  will-change: transform;
+}
+
+/* ── Animated rotating border ring ── */
+.sc-border-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 15px;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sc-border-ring::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 60deg,
+    var(--rc) 80deg,
+    var(--rc-glow-s) 100deg,
+    transparent 120deg,
+    transparent 300deg,
+    var(--rc) 330deg,
+    transparent 360deg
+  );
+  animation: ring-spin 3.5s linear infinite;
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Static inner border overlay ── */
+.sc-border-static {
+  position: absolute;
+  inset: 1px;
+  border-radius: 14px;
+  background: #050308;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ── Tilt container ── */
+.sc-tilt {
+  position: relative;
+  z-index: 3;
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+}
+
+/* ── Card face ── */
+.sc-face {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0d0b14 0%, #08060f 40%, #0d0a18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.06) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.5) inset;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 0;
+  height: 100%;
+  min-height: 272px;
+}
+
+/* Legendary: stronger face shadow */
+.sc-wrap--legendary .sc-face {
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.1) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.5) inset,
+    0 0 40px rgba(243, 200, 80, 0.08);
+}
+
+/* ── BG texture layer ── */
+.sc-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      rgba(var(--rc-rgb), 0.09) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 50% 100%,
+      rgba(var(--rc-rgb), 0.05) 0%,
+      transparent 60%
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Noise texture ── */
+.sc-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.7;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Holographic foil (cursor-driven) ── */
+.sc-holo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at var(--hx, 50%) var(--hy, 50%),
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(196, 92, 255, 0.08) 25%,
+      rgba(92, 212, 255, 0.07) 50%,
+      rgba(122, 243, 196, 0.05) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      rgba(243, 200, 80, 0.04) 25%,
+      rgba(196, 92, 255, 0.04) 50%,
+      rgba(92, 212, 255, 0.04) 75%,
+      transparent 100%
+    );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  will-change: opacity;
+}
+
+/* ── Edge vignette ── */
+.sc-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 90% at 50% 50%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ── Scan line ── */
+.sc-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(var(--rc-rgb), 0.35),
+    transparent
+  );
+  animation: scan-move 4s ease-in-out infinite;
+  top: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@keyframes scan-move {
+  0% {
+    top: 20%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 85%;
+    opacity: 0;
+  }
+}
+
+/* ── Corner runes ── */
+.sc-corner {
+  position: absolute;
+  color: var(--rc);
+  opacity: 0.65;
+  z-index: 7;
+  line-height: 0;
+}
+.sc-corner--tl {
+  top: 6px;
+  left: 6px;
+}
+.sc-corner--tr {
+  top: 6px;
+  right: 6px;
+}
+.sc-corner--bl {
+  bottom: 6px;
+  left: 6px;
+}
+.sc-corner--br {
+  bottom: 6px;
+  right: 6px;
+}
+
+/* ── Header ── */
+.sc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 8;
+  margin-bottom: 6px;
+}
+
+.sc-id {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.1em;
+}
+
+.sc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-weight: 700;
+  border: 1px solid rgba(var(--rc-rgb), 0.45);
+  color: var(--rc);
+  background: rgba(var(--rc-rgb), 0.1);
+}
+
+.sc-badge-symbol {
+  font-size: 9px;
+  line-height: 1;
+}
+
+/* ── Logo zone ── */
+.sc-logo-zone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  flex-shrink: 0;
+  z-index: 8;
+}
+
+.sc-logo-aura {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--rc-rgb), 0.22) 0%,
+    transparent 70%
+  );
+  filter: blur(10px);
+  animation: aura-pulse 3s ease-in-out infinite;
+}
+
+@keyframes aura-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.sc-logo-ring {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--rc-rgb), 0.25);
+  box-shadow: 0 0 12px rgba(var(--rc-rgb), 0.15);
+}
+
+/* Legendary ring spins */
+.sc-wrap--legendary .sc-logo-ring {
+  animation: ring-slow-spin 12s linear infinite;
+  border-style: dashed;
+}
+@keyframes ring-slow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sc-logo-icon {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 12px rgba(var(--rc-rgb), 0.5));
+  transition:
+    filter 0.3s,
+    transform 0.3s;
+}
+
+.sc-tilt:hover .sc-logo-icon {
+  filter: drop-shadow(0 0 20px rgba(var(--rc-rgb), 0.85));
+  transform: scale(1.06) translateZ(20px);
+}
+
+/* ── Info block ── */
+.sc-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  z-index: 8;
+  min-height: 0;
+}
+
+.sc-category {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: rgba(var(--rc-rgb), 0.75);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sc-sep {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+}
+.sc-sep-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(var(--rc-rgb), 0.2);
+}
+.sc-sep-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(var(--rc-rgb), 0.5);
+  flex-shrink: 0;
+}
+
+.sc-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(10px, 1.1vw, 13px);
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  text-align: center;
+  line-height: 1.2;
+  text-shadow: 0 0 20px rgba(var(--rc-rgb), 0.3);
+}
+
+/* ── Stats ── */
+.sc-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.sc-stat {
+}
+
+.sc-stat-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.sc-stat-label {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sc-stat-val {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  color: var(--rc);
+  letter-spacing: 0.06em;
+}
+
+.sc-stat-track {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sc-stat-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(var(--rc-rgb), 0.6), var(--rc));
+  box-shadow: 0 0 6px var(--rc-glow);
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* When section is visible, expand bars */
+.skills-section.is-visible .sc-stat-fill {
+  width: var(--bar-w, 0%);
+}
+
+/* ── Footer ── */
+.sc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 8;
+  padding-top: 6px;
+  border-top: 1px solid rgba(var(--rc-rgb), 0.12);
+  margin-top: 4px;
+}
+
+.sc-series {
+  font-family: var(--mono);
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.1em;
+}
+
+.sc-power {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--rc);
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.sc-power-label {
+  font-size: 7px;
+  opacity: 0.6;
+  margin-right: 3px;
+}
+
+/* ── Hover glow intensification ── */
+.sc-tilt:hover ~ .sc-ambient,
+.sc-wrap:hover .sc-ambient {
+  opacity: 0.7;
+}
+
+/* ── Float wrapper — isolated from GSAP scroll-reveal (sc-wrap) and GSAP tilt (sc-tilt) ── */
+.sc-floater {
+  width: 100%;
+}
+
+.sc-floater--legendary {
+  animation: float-legendary 5s ease-in-out infinite;
+}
+.sc-floater--epic {
+  animation: float-epic 6s ease-in-out infinite;
+}
+.sc-floater--rare {
+  animation: float-rare 7s ease-in-out infinite;
+}
+
+@keyframes float-legendary {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes float-epic {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes float-rare {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Pause float on hover — GSAP tilt takes over */
+.sc-floater:hover {
+  animation-play-state: paused;
+}
+
+/* ── Legendary extra: animated gold top bar ── */
+.sc-wrap--legendary .sc-face::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold);
+  background-size: 200% 100%;
+  animation: gold-sweep 3s linear infinite;
+  z-index: 10;
+  border-radius: 14px 14px 0 0;
+}
+
+@keyframes gold-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ── Epic extra: purple shimmer pulse ── */
+.sc-wrap--epic .sc-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 40% at 50% 0%,
+    rgba(196, 92, 255, 0.08),
+    transparent
+  );
+  animation: epic-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes epic-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── Section CTA ── */
+.skills-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 56px;
+}
+
+.skills-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid var(--gold-3);
+  color: var(--gold-1);
+  background: linear-gradient(180deg, rgba(243, 215, 122, 0.08), transparent);
+  transition:
+    background 250ms,
+    border-color 250ms,
+    transform 250ms;
+}
+
+.skills-cta-btn:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(243, 215, 122, 0.16),
+    rgba(243, 215, 122, 0.04)
+  );
+  border-color: var(--gold-2);
+  transform: translateY(-1px);
+}
+
+.skills-cta-arrow {
+  font-size: 14px;
+  transition: transform 250ms;
+}
+
+.skills-cta-btn:hover .skills-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1400px) {
+  .skills-body {
+    grid-template-columns: 260px 1fr;
+    gap: 36px;
+  }
+  .skills-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .skills-body {
+    grid-template-columns: 240px 1fr;
+    gap: 28px;
+  }
+  .skills-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 860px) {
+  .skills-section {
+    padding: 60px 24px 80px;
+  }
+  .skills-body {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .skills-legend {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .skills-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .skills-section {
+    padding: 48px 16px 64px;
+  }
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .sc-face {
+    min-height: 240px;
+    padding: 8px;
+  }
+  .sc-logo-zone {
+    height: 72px;
+  }
+}
+
+@media (max-width: 380px) {
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
