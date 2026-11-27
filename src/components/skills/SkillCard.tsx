@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AstralBackground, CardShell, type ClearZone } from '../card';
-import { BrandMark } from '../BrandMark';
 import { TechLogo } from './TechLogo';
+import { CardBack } from './CardBack';
 import { CardFrame } from './CardFrame';
 import { ChipIconView } from './ChipIcons';
 import { RARITY_CONFIG, type SkillData } from './rarityConfig';
@@ -94,10 +94,7 @@ export function SkillCard({ skill }: Props) {
       </article>
 
       {/* Card back — visible while the card is face down in the deck */}
-      <div className="sk-back" aria-hidden="true">
-        <div className="sk-back-rings" />
-        <div className="sk-back-emblem"><BrandMark size={30} color="#e8c46a" /></div>
-      </div>
+      <CardBack />
     </CardShell>
   );
 }

@@ -296,20 +296,33 @@
   border-radius: 12px;
   background: transparent;
   cursor: pointer;
+}
+
+.skills-deck-btn:focus-visible {
+  outline: none; /* the cards light up instead, see below */
+}
+
+/*
+ * The glow comes from the card backs, not from the (invisible) button:
+ * the stacked cards are smaller than the button box, so a glow on the
+ * button left a dark frame between both edges.
+ */
+.skills-grid:has(.skills-deck-btn) .is-face-down .card-back {
   animation: deck-call 2.4s ease-in-out infinite;
 }
 
-/* Soft pulse around the deck inviting the click */
+/* Soft pulse inviting the click */
 @keyframes deck-call {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 200, 80, 0); }
-  50%      { box-shadow: 0 0 34px 4px rgba(243, 200, 80, 0.35); }
+  0%, 100% { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(243, 200, 80, 0); }
+  50%      { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 14px 1px rgba(243, 200, 80, 0.22); }
 }
 
-.skills-deck-btn:hover,
-.skills-deck-btn:focus-visible {
+.skills-grid:has(.skills-deck-btn:hover, .skills-deck-btn:focus-visible) .is-face-down .card-back {
   animation: none;
-  box-shadow: 0 0 40px 6px rgba(243, 200, 80, 0.5);
-  outline: none;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(243, 200, 80, 0.5),
+    0 0 22px 3px rgba(243, 200, 80, 0.3);
 }
 
 .skills-deck-hint {
@@ -340,7 +353,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skills-deck-btn,
+  .skills-grid:has(.skills-deck-btn) .is-face-down .card-back,
   .skills-deck-hint-icon {
     animation: none;
   }
