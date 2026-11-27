@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BrandMark } from '../BrandMark';
+import { LanguageSwitch } from '../LanguageSwitch/LanguageSwitch';
 import './TopBar.css';
 
-const NAV_ITEMS = ['HOME', 'WORK', 'PROCESS', 'CONTACT'];
+const NAV_ITEMS = ['HOME', 'WORK', 'PROCESS', 'CONTACT'] as const;
+
+// Item ids stay stable; only the visible label is translated.
+const NAV_LABELS = {
+  HOME: 'nav.home',
+  WORK: 'nav.work',
+  PROCESS: 'nav.process',
+  CONTACT: 'nav.contact',
+} as const;
 
 interface TopBarProps {
   active: string;
@@ -11,6 +21,7 @@ interface TopBarProps {
 
 export function TopBar({ active, onNav }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const activeItemRef = useRef<HTMLSpanElement>(null);
   
@@ -61,7 +72,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
           </span>
           <div className="brand-text">
             <div className="l1">ALEJANDRO REAL</div>
-            <div className="l2">FULL-STACK · TNF</div>
+            <div className="l2">{t('topbar.role')}</div>
           </div>
         </div>
 
@@ -96,7 +107,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
                 
                 {/* Botón de texto */}
                 <span className={`nav-item${isActive ? ' active' : ''}`}>
-                  {item}
+                  {t(NAV_LABELS[item])}
                 </span>
                 
                 {/* Efectos de Iluminación individual al pasar el cursor */}
@@ -110,19 +121,21 @@ export function TopBar({ active, onNav }: TopBarProps) {
 
         {/* Bloque Derecho: Estado de Disponibilidad & Botón de Acción */}
         <div className="nav-right">
+          <LanguageSwitch className="nav-lang" />
+
           <span className="status">
             <span className="dot-wrapper">
               <span className="dot-pulse" />
               <span className="dot" />
             </span>
-            <span className="status-text">OPEN TO WORK</span>
+            <span className="status-text">{t('topbar.openToWork')}</span>
           </span>
           
           {/* Botón CTA con efecto Shimmer (Brillo metálico) */}
           <span className="nav-cta-wrapper group">
             <span className="nav-cta-border" />
             <button className="nav-cta">
-              HIRE ME 
+              {t('topbar.hireMe')}
               <span className="arrow-icon">↗</span>
               <span className="cta-shimmer" />
             </button>
@@ -134,7 +147,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
           <button 
             className={`mobile-menu-btn ${mobileMenuOpen ? 'open' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Abrir Menú de Navegación"
+            aria-label={t('topbar.openMenu')}
           >
             <span className="hamburger-line line-top" />
             <span className="hamburger-line line-mid" />
@@ -149,7 +162,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
         <div className="mobile-drawer-content">
           <div className="drawer-header">
             <span className="brand-mark"><BrandMark /></span>
-            <span className="drawer-title">MENÚ</span>
+            <span className="drawer-title">{t('topbar.menu')}</span>
           </div>
           <div className="drawer-divider" />
           <nav className="mobile-nav-links">
@@ -164,7 +177,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
                 style={{ animationDelay: `${index * 80}ms` }}
               >
                 <span className="item-number">0{index + 1}.</span>
-                <span className="item-label">{item}</span>
+                <span className="item-label">{t(NAV_LABELS[item])}</span>
                 {active === item && <span className="active-dot" />}
               </button>
             ))}
@@ -176,8 +189,9 @@ export function TopBar({ active, onNav }: TopBarProps) {
                 <span className="dot-pulse" />
                 <span className="dot" />
               </span>
-              <span>DISPONIBLE PARA PROYECTOS</span>
+              <span>{t('topbar.availableForProjects')}</span>
             </span>
+            <LanguageSwitch />
           </div>
         </div>
       </div>

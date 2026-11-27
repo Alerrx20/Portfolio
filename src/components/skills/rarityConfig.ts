@@ -1,4 +1,9 @@
+import type { Messages } from '../../i18n/locales/en';
+
 export type Rarity = 'legendary' | 'epic' | 'rare';
+
+/** Skill ids; each needs an entry in the locales (skills.items). */
+export type SkillId = keyof Messages['skills']['items'];
 
 export interface StatEntry { label: string; value: number; }
 
@@ -8,7 +13,7 @@ export type ChipIcon =
   | 'grid' | 'chart' | 'pulse' | 'database' | 'table';
 
 export interface SkillData {
-  id: string;
+  id: SkillId;
   /** Brand colour of the technology, used for the logo aura. */
   brand: string;
   /** Icons for the two left chips at the bottom of the card. */
@@ -16,7 +21,6 @@ export interface SkillData {
   /** Real years of experience, e.g. '3+'. When missing the chip shows PWR. */
   yearsExp?: string;
   title: string;
-  category: string;
   rarity: Rarity;
   power: number;
   series: string;
@@ -68,7 +72,6 @@ export const SKILLS: SkillData[] = [
     brand: '#f89820',
     chips: ['braces', 'logo'],
     title: 'Java',
-    category: 'Language',
     rarity: 'legendary',
     power: 95,
     series: 'BACKEND · CORE',
@@ -83,7 +86,6 @@ export const SKILLS: SkillData[] = [
     brand: '#6db33f',
     chips: ['leaf', 'power'],
     title: 'Spring Boot',
-    category: 'Backend Framework',
     rarity: 'legendary',
     power: 90,
     series: 'BACKEND · CORE',
@@ -98,7 +100,6 @@ export const SKILLS: SkillData[] = [
     brand: '#dd0031',
     chips: ['logo', 'cube'],
     title: 'Angular',
-    category: 'Frontend Framework',
     rarity: 'rare',
     power: 78,
     series: 'FRONTEND · SPA',
@@ -113,7 +114,6 @@ export const SKILLS: SkillData[] = [
     brand: '#3178c6',
     chips: ['logo', 'code'],
     title: 'TypeScript',
-    category: 'Language',
     rarity: 'rare',
     power: 80,
     series: 'FRONTEND · CORE',
@@ -128,7 +128,6 @@ export const SKILLS: SkillData[] = [
     brand: '#ff6600',
     chips: ['nodes', 'mail'],
     title: 'Microservices · RabbitMQ',
-    category: 'Architecture',
     rarity: 'legendary',
     power: 93,
     series: 'DISTRIBUTED · SYSTEMS',
@@ -143,7 +142,6 @@ export const SKILLS: SkillData[] = [
     brand: '#2496ed',
     chips: ['container', 'infinity'],
     title: 'Docker · Jenkins',
-    category: 'DevOps · CI/CD',
     rarity: 'rare',
     power: 74,
     series: 'DEVOPS · AUTOMATION',
@@ -158,7 +156,6 @@ export const SKILLS: SkillData[] = [
     brand: '#ff9900',
     chips: ['cloud', 'shield'],
     title: 'AWS Cloud',
-    category: 'Cloud Practitioner',
     rarity: 'legendary',
     power: 98,
     series: 'CLOUD · CERTIFIED',
@@ -173,7 +170,6 @@ export const SKILLS: SkillData[] = [
     brand: '#ef7b4d',
     chips: ['git', 'sync'],
     title: 'ArgoCD',
-    category: 'GitOps · CD',
     rarity: 'epic',
     power: 80,
     series: 'DEVOPS · GITOPS',
@@ -188,7 +184,6 @@ export const SKILLS: SkillData[] = [
     brand: '#a855f7',
     chips: ['layers', 'grid'],
     title: 'Microfrontends',
-    category: 'Frontend Arch',
     rarity: 'epic',
     power: 83,
     series: 'FRONTEND · ARCH',
@@ -203,7 +198,6 @@ export const SKILLS: SkillData[] = [
     brand: '#f46800',
     chips: ['chart', 'pulse'],
     title: 'Grafana',
-    category: 'Observability',
     rarity: 'epic',
     power: 76,
     series: 'OPS · MONITORING',
@@ -218,7 +212,6 @@ export const SKILLS: SkillData[] = [
     brand: '#4f9bd9',
     chips: ['database', 'table'],
     title: 'PostgreSQL',
-    category: 'Database',
     rarity: 'rare',
     power: 74,
     series: 'DATA · PERSISTENCE',

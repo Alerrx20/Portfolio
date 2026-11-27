@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { useTranslation } from 'react-i18next';
 import './RoleCycler.css';
 
 const ROLES = [
@@ -12,6 +13,7 @@ const ROLES = [
 
 export function RoleCycler() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const items = trackRef.current?.querySelectorAll<HTMLElement>('.role-item');
@@ -48,7 +50,7 @@ export function RoleCycler() {
 
   return (
     <div className="role-cycle">
-      <span className="label">CURRENTLY //</span>
+      <span className="label">{t('hero.currently')}</span>
       <div className="role-track-wrap">
         <div className="role-track" ref={trackRef}>
           {ROLES.map((r, i) => (

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AstralBackground, CardShell, type ClearZone } from '../card';
 import { BrandMark } from '../BrandMark';
 import { TechLogo } from './TechLogo';
@@ -20,6 +21,9 @@ interface Props {
 
 export function SkillCard({ skill }: Props) {
   const cfg = RARITY_CONFIG[skill.rarity];
+  const { t } = useTranslation();
+  const category = t(`skills.items.${skill.id}.category`);
+  const rarityLabel = t(`skills.rarity.${skill.rarity}`);
   // Longest word drives the title size so single long words never overflow.
   const longestWord = Math.max(...skill.title.split(/\s+/).map(w => w.length));
 
@@ -38,7 +42,7 @@ export function SkillCard({ skill }: Props) {
       physics={{ strength: { x: 12, y: 12 } }}
       outside={<div className="sk-ambient" />}
     >
-      <article className="sk-face" aria-label={`${skill.title} — ${skill.category}, ${cfg.label}`}>
+      <article className="sk-face" aria-label={`${skill.title} — ${category}, ${rarityLabel}`}>
         {/* Background: brand aura + astral plane */}
         <div className="sk-bg" />
         <AstralBackground seed={skill.id} clearZones={CLEAR_ZONES} />
@@ -53,7 +57,7 @@ export function SkillCard({ skill }: Props) {
           <span className="sk-banner-icon" aria-hidden="true">
             {cfg.crown ? <Crown /> : <Diamond />}
           </span>
-          {cfg.label}
+          {rarityLabel}
         </div>
 
         {/* Art: logo with orbital rings */}
@@ -69,7 +73,7 @@ export function SkillCard({ skill }: Props) {
         {/* Title plate */}
         <div className="sk-plate">
           <h3 className="sk-title">{skill.title}</h3>
-          <p className="sk-category">{skill.category}</p>
+          <p className="sk-category">{category}</p>
         </div>
 
         {/* Bottom chips */}
@@ -81,9 +85,9 @@ export function SkillCard({ skill }: Props) {
           ))}
           <div className="sk-chip sk-chip--stat">
             {skill.yearsExp ? (
-              <><strong>{skill.yearsExp}</strong><span>YRS EXP</span></>
+              <><strong>{skill.yearsExp}</strong><span>{t('skills.yearsExp')}</span></>
             ) : (
-              <><strong>{skill.power}</strong><span>PWR</span></>
+              <><strong>{skill.power}</strong><span>{t('skills.power')}</span></>
             )}
           </div>
         </div>

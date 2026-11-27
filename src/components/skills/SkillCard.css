@@ -216,6 +216,7 @@
   padding: 2.4cqw 8cqw;
   font: 800 5.2cqw/1 var(--display);
   letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
   color: var(--rc);
   text-shadow: 0 0 6px rgba(var(--rc-rgb), 0.7);

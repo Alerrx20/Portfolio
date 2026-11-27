@@ -1,4 +1,5 @@
 import { BrandMark } from '../BrandMark';
+import { useTranslation } from 'react-i18next';
 import { CardShell } from '../card';
 import './SlabCard.css';
 
@@ -42,6 +43,8 @@ function Barcode() {
 }
 
 export function SlabCard() {
+  const { t } = useTranslation();
+
   return (
     <CardShell
       className="slab-stage"
@@ -75,7 +78,7 @@ export function SlabCard() {
           <div className="card-body">
             <img
               src="/assets/card-front.png"
-              alt="Visionary Architect — Creator Edition 1/1"
+              alt={t('hero.cardAlt')}
               className="card-img"
             />
             <div className="card-sheen" />

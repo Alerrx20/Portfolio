@@ -1,11 +1,11 @@
 import { useRef, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SkillCard } from './SkillCard';
 import { SKILLS } from './rarityConfig';
 import { gatherDeck, type Deck } from './dealCards';
 import './SkillsSection.css';
-import LegendDivider from '../LegendDivider/LegendDivider';
 import GemIcon from '../GemIcon';
 import { ArcaneEyeBrow } from '../ArcaneEyeBrow';
 import { GoldenDivider } from '../GoldenDivider/GoldenDivider';
@@ -19,6 +19,7 @@ export function SkillsSection() {
   const ctxRef     = useRef<gsap.Context | null>(null);
   // The deck waiting for a click (null while hidden, shuffling or dealt).
   const [deck, setDeck] = useState<Deck | null>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -91,15 +92,15 @@ export function SkillsSection() {
             <span className="skills-eyebrow-bar" />
             <span>Tech Stack</span>
           </div> */}
-          <ArcaneEyeBrow text="Tech Stack" />
+          <ArcaneEyeBrow text={t('skills.eyebrow')} />
 
           <h2 className="skills-title">
-            Tech stack{' '} by
-            <span className="accent"> cards.</span>
+            {t('skills.titleStart')}
+            <span className="accent"> {t('skills.titleAccent')}</span>
           </h2>
 
           <p className="skills-subtitle">
-            Tecnologías y herramientas que uso para crear experiencias digitales escalables.
+            {t('skills.subtitle')}
           </p>
 
           <GoldenDivider />
@@ -109,30 +110,30 @@ export function SkillsSection() {
               {/* <div className="legend-dot legend-dot--legendary" /> */}
               <GemIcon color="gold" size={100} />
               <div className="legend-text">
-                <span className="legend-label">Legendary</span>
-                <span className="legend-desc">Core tech &amp; herramientas dominadas</span>
+                <span className="legend-label">{t('skills.rarity.legendary')}</span>
+                <span className="legend-desc">{t('skills.rarityDesc.legendary')}</span>
               </div>
             </div>
             <div className="legend-item">
               {/* <div className="legend-dot legend-dot--epic" /> */}
               <GemIcon color="purple" size={100} />
               <div className="legend-text">
-                <span className="legend-label">Epic</span>
-                <span className="legend-desc">Herramientas que potencian mi trabajo</span>
+                <span className="legend-label">{t('skills.rarity.epic')}</span>
+                <span className="legend-desc">{t('skills.rarityDesc.epic')}</span>
               </div>
             </div>
             <div className="legend-item">
               {/* <div className="legend-dot legend-dot--rare" /> */}
               <GemIcon color="blue" size={100} />
               <div className="legend-text">
-                <span className="legend-label">Rare</span>
-                <span className="legend-desc">Lenguajes y tecnologías esenciales</span>
+                <span className="legend-label">{t('skills.rarity.rare')}</span>
+                <span className="legend-desc">{t('skills.rarityDesc.rare')}</span>
               </div>
             </div>
           </div>
 
           <p className="skills-signature">
-            «Al fin se trata de usar tecnologías, sino de combinarlas para crear valor.»
+            {t('skills.signature')}
           </p>
         </div>
 
@@ -153,11 +154,11 @@ export function SkillsSection() {
                 height: deck.rect.height,
               }}
               onClick={shuffle}
-              aria-label="Mostrar las cartas de tecnologías"
+              aria-label={t('skills.showCardsAria')}
             >
               <span className="skills-deck-hint">
                 <span className="skills-deck-hint-icon" aria-hidden="true">✦</span>
-                Mostrar tecnologías
+                {t('skills.showCards')}
               </span>
             </button>
           )}
@@ -168,7 +169,7 @@ export function SkillsSection() {
       {/* CTA */}
       <div className="skills-cta">
         <button className="skills-cta-btn">
-          Ver detalles de cada tecnología
+          {t('skills.cta')}
           <span className="skills-cta-arrow">→</span>
         </button>
       </div>

@@ -1,35 +1,40 @@
+import { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 import './AnimatedTitle.css';
 
-const LINES: Array<Array<{ t: string; iri: boolean }>> = [
-  [{ t: 'Crafting', iri: false }, { t: 'scalable', iri: false }],
-  [{ t: 'digital', iri: true }, { t: 'experiences,', iri: true }],
-  [{ t: 'frame', iri: false }, { t: 'by', iri: false }, { t: 'frame.', iri: false }],
-];
+/** The middle line gets the iridescent gradient. */
+const IRIDESCENT_LINE = 1;
 
 export function AnimatedTitle() {
+  const { t, i18n } = useTranslation();
+  const lines = t('hero.titleLines', { returnObjects: true });
   let idx = 0;
+
   return (
-    <h1 className="hero-title">
-      {LINES.map((line, li) => (
-        <span className="line" key={li}>
-          {line.map((w, wi) => {
-            const delay = idx * 90;
-            idx++;
-            return (
-              <>
-                <span
-                  key={wi}
-                  className={`word${w.iri ? ' iri' : ''}`}
-                  style={{ animationDelay: `${delay}ms` }}
-                >
-                  {w.t}
-                </span>
-                {wi < line.length - 1 && ' '}
-              </>
-            );
-          })}
-        </span>
-      ))}
+    // key: replay the word-by-word entrance when the language changes
+    <h1 className="hero-title" key={i18n.language}>
+      {lines.map((line, li) => {
+        const words = line.split(' ');
+        return (
+          <span className="line" key={li}>
+            {words.map((word, wi) => {
+              const delay = idx * 90;
+              idx++;
+              return (
+                <Fragment key={wi}>
+                  <span
+                    className={`word${li === IRIDESCENT_LINE ? ' iri' : ''}`}
+                    style={{ animationDelay: `${delay}ms` }}
+                  >
+                    {word}
+                  </span>
+                  {wi < words.length - 1 && ' '}
+                </Fragment>
+              );
+            })}
+          </span>
+        );
+      })}
     </h1>
   );
 }
