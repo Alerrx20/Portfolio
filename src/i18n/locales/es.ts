@@ -25,7 +25,7 @@ export const es: Messages = {
     availableForProjects: 'DISPONIBLE PARA PROYECTOS',
   },
   hero: {
-    eyebrow: 'PORTFOLIO · 2026',
+    eyebrow: 'PORTFOLIO · {{year}}',
     certified: 'CERTIFICADO AWS',
     titleLines: ['Creando experiencias', 'digitales escalables,', 'frame a frame.'],
     currently: 'AHORA MISMO //',
@@ -39,7 +39,11 @@ export const es: Messages = {
     },
     seeWork: 'Ver proyectos',
     downloadCv: 'Descargar CV',
-    cardAlt: 'Visionary Architect — Creator Edition 1/1',
+    cardAlt: 'Visionary Architect — Edición Creador 1/1',
+    slab: {
+      edition: 'EDICIÓN CREADOR {{year}}',
+      series: 'PORTFOLIO MAESTRO 1/1',
+    },
   },
   skills: {
     eyebrow: 'Tech Stack',

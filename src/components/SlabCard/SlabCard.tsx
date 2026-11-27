@@ -1,6 +1,7 @@
 import { BrandMark } from '../BrandMark';
 import { useTranslation } from 'react-i18next';
 import { CardShell } from '../card';
+import { PORTFOLIO_YEAR } from '../../i18n';
 import './SlabCard.css';
 
 function QRMini() {
@@ -62,8 +63,8 @@ export function SlabCard() {
           <div className="holo-strip">
             <div className="holo-info">
               <div className="edition">
-                2025 CREATOR EDITION<br />
-                PORTFOLIO MASTER 1/1
+                {t('hero.slab.edition', { year: PORTFOLIO_YEAR })}<br />
+                {t('hero.slab.series')}
               </div>
               <div className="holo-row-2">
                 <span className="serial">77032826</span>

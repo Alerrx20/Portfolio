@@ -27,7 +27,7 @@ export const en = {
     availableForProjects: 'AVAILABLE FOR PROJECTS',
   },
   hero: {
-    eyebrow: 'PORTFOLIO · 2026',
+    eyebrow: 'PORTFOLIO · {{year}}',
     certified: 'AWS CERTIFIED',
     // Three lines; the middle one gets the iridescent gradient.
     titleLines: ['Crafting scalable', 'digital experiences,', 'frame by frame.'],
@@ -43,6 +43,10 @@ export const en = {
     seeWork: 'See Work',
     downloadCv: 'Download CV',
     cardAlt: 'Visionary Architect — Creator Edition 1/1',
+    slab: {
+      edition: '{{year}} CREATOR EDITION',
+      series: 'PORTFOLIO MASTER 1/1',
+    },
   },
   skills: {
     eyebrow: 'Tech Stack',

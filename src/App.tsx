@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PORTFOLIO_YEAR } from './i18n';
 import { TopBar } from './components/TopBar';
 import { AnimatedTitle } from './components/AnimatedTitle';
 import { RoleCycler } from './components/RoleCycler';
@@ -27,7 +28,7 @@ export default function App() {
         <div className="hero-left">
           <div className="eyebrow">
             <span className="bar" />
-            <span>{t('hero.eyebrow')}</span>
+            <span>{t('hero.eyebrow', { year: PORTFOLIO_YEAR })}</span>
             <span className="cert">{t('hero.certified')}</span>
           </div>
 

@@ -6,6 +6,8 @@ import { es } from './locales/es';
 export const LANGUAGES = ['en', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+export const PORTFOLIO_YEAR = 2026;
+
 const DEFAULT_LANGUAGE: Language = 'en';
 const STORAGE_KEY = 'lang';
 
