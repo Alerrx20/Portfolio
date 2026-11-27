@@ -5,6 +5,9 @@ export type Rarity = 'legendary' | 'epic' | 'rare';
 /** Skill ids; each needs an entry in the locales (skills.items). */
 export type SkillId = keyof Messages['skills']['items'];
 
+/** Projects a skill was used in; names live in the locales (skills.projects). */
+export type ProjectId = keyof Messages['skills']['projects'];
+
 export interface StatEntry { label: string; value: number; }
 
 export type ChipIcon =
@@ -20,6 +23,8 @@ export interface SkillData {
   chips: [ChipIcon, ChipIcon];
   /** Real years of experience, e.g. '3+'. When missing the chip shows PWR. */
   yearsExp?: string;
+  /** Where it was used, shown in the detail panel. */
+  usedIn: ProjectId[];
   title: string;
   rarity: Rarity;
   power: number;
@@ -69,6 +74,7 @@ export const RARITY_CONFIG = {
 export const SKILLS: SkillData[] = [
   {
     id: 'java',
+    usedIn: ['iot', 'safety', 'web'],
     brand: '#f89820',
     chips: ['braces', 'logo'],
     title: 'Java',
@@ -83,6 +89,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'spring-boot',
+    usedIn: ['iot', 'safety', 'web'],
     brand: '#6db33f',
     chips: ['leaf', 'power'],
     title: 'Spring Boot',
@@ -97,11 +104,12 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'angular',
+    usedIn: ['iot', 'web'],
     brand: '#dd0031',
     chips: ['logo', 'cube'],
     title: 'Angular',
-    rarity: 'rare',
-    power: 78,
+    rarity: 'legendary',
+    power: 88,
     series: 'FRONTEND · SPA',
     stats: [
       { label: 'Mastery', value: 78 },
@@ -111,6 +119,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'typescript',
+    usedIn: ['iot', 'personal'],
     brand: '#3178c6',
     chips: ['logo', 'code'],
     title: 'TypeScript',
@@ -125,6 +134,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'microservices',
+    usedIn: ['iot', 'safety'],
     brand: '#ff6600',
     chips: ['nodes', 'mail'],
     title: 'Microservices · RabbitMQ',
@@ -139,6 +149,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'docker-jenkins',
+    usedIn: ['web'],
     brand: '#2496ed',
     chips: ['container', 'infinity'],
     title: 'Docker · Jenkins',
@@ -153,6 +164,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'aws',
+    usedIn: ['iot'],
     brand: '#ff9900',
     chips: ['cloud', 'shield'],
     title: 'AWS Cloud',
@@ -167,6 +179,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'argocd',
+    usedIn: ['iot'],
     brand: '#ef7b4d',
     chips: ['git', 'sync'],
     title: 'ArgoCD',
@@ -180,7 +193,53 @@ export const SKILLS: SkillData[] = [
     ],
   },
   {
+    id: 'keycloak',
+    usedIn: ['iot'],
+    brand: '#33c6e9',
+    chips: ['shield', 'logo'],
+    title: 'Keycloak',
+    rarity: 'epic',
+    power: 82,
+    series: 'SECURITY · IAM',
+    stats: [
+      { label: 'SSO', value: 84 },
+      { label: 'Tenants', value: 80 },
+      { label: 'Access', value: 82 },
+    ],
+  },
+  {
+    id: 'debezium',
+    usedIn: ['iot'],
+    brand: '#48bfe0',
+    chips: ['database', 'sync'],
+    title: 'Debezium',
+    rarity: 'epic',
+    power: 80,
+    series: 'DATA · STREAMING',
+    stats: [
+      { label: 'CDC', value: 82 },
+      { label: 'Events', value: 80 },
+      { label: 'Pipelines', value: 78 },
+    ],
+  },
+  {
+    id: 'mcp',
+    usedIn: ['iot'],
+    brand: '#d4a27f',
+    chips: ['nodes', 'code'],
+    title: 'AI Agents · MCP',
+    rarity: 'epic',
+    power: 84,
+    series: 'AI · AUTOMATION',
+    stats: [
+      { label: 'Agents', value: 84 },
+      { label: 'MCP', value: 86 },
+      { label: 'Workflow', value: 82 },
+    ],
+  },
+  {
     id: 'microfrontends',
+    usedIn: ['iot'],
     brand: '#a855f7',
     chips: ['layers', 'grid'],
     title: 'Microfrontends',
@@ -195,6 +254,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'grafana',
+    usedIn: ['iot'],
     brand: '#f46800',
     chips: ['chart', 'pulse'],
     title: 'Grafana',
@@ -209,6 +269,7 @@ export const SKILLS: SkillData[] = [
   },
   {
     id: 'postgresql',
+    usedIn: ['web'],
     brand: '#4f9bd9',
     chips: ['database', 'table'],
     title: 'PostgreSQL',
@@ -219,6 +280,21 @@ export const SKILLS: SkillData[] = [
       { label: 'Queries', value: 76 },
       { label: 'Design', value: 72 },
       { label: 'Perf', value: 74 },
+    ],
+  },
+  {
+    id: 'sonarqube',
+    usedIn: ['iot'],
+    brand: '#549dd0',
+    chips: ['pulse', 'shield'],
+    title: 'SonarQube',
+    rarity: 'rare',
+    power: 75,
+    series: 'QUALITY · CODE',
+    stats: [
+      { label: 'Quality', value: 78 },
+      { label: 'Coverage', value: 72 },
+      { label: 'Gates', value: 75 },
     ],
   },
 ];

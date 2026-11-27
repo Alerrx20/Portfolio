@@ -17,9 +17,10 @@ const CLEAR_ZONES: ClearZone[] = [
 
 interface Props {
   skill: SkillData;
+  onOpen?: () => void;
 }
 
-export function SkillCard({ skill }: Props) {
+export function SkillCard({ skill, onOpen }: Props) {
   const cfg = RARITY_CONFIG[skill.rarity];
   const { t } = useTranslation();
   const category = t(`skills.items.${skill.id}.category`);
@@ -91,6 +92,16 @@ export function SkillCard({ skill }: Props) {
             )}
           </div>
         </div>
+
+        {/* Whole-card hit area; hidden with the face while the card is face down */}
+        {onOpen && (
+          <button
+            type="button"
+            className="sk-open"
+            onClick={onOpen}
+            aria-label={t('skills.detail.open', { name: skill.title })}
+          />
+        )}
       </article>
 
       {/* Card back — visible while the card is face down in the deck */}

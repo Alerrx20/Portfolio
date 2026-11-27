@@ -7,6 +7,7 @@ import { RoleCycler } from './components/RoleCycler';
 import { SlabCard } from './components/SlabCard';
 import { ProjectsGrid } from './components/ProjectsGrid';
 import { SkillsSection } from './components/skills/SkillsSection';
+import { ExperienceSection } from './components/Experience/ExperienceSection';
 import { Footer } from './components/Footer';
 import './index.css';
 import './App.css';
@@ -63,6 +64,8 @@ export default function App() {
       </main>
 
       <SkillsSection />
+
+      <ExperienceSection />
 
       <ProjectsGrid />
 

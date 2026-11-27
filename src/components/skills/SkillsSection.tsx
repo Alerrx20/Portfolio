@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SkillCard } from './SkillCard';
+import { SkillDetail } from './SkillDetail';
 import { SKILLS } from './rarityConfig';
 import { gatherDeck, type Deck } from './dealCards';
 import './SkillsSection.css';
@@ -28,6 +29,8 @@ export function SkillsSection() {
   const [deck, setDeck] = useState<Deck | null>(null);
   // relayout() mutates deck.rect in place; this re-renders the button with it.
   const [, bumpLayout] = useReducer((n: number) => n + 1, 0);
+  // Skill shown in the detail panel (null = closed).
+  const [detail, setDetail] = useState<number | null>(null);
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -153,8 +156,8 @@ export function SkillsSection() {
 
         {/* Right column — card grid */}
         <div className="skills-grid" ref={gridRef}>
-          {SKILLS.map((skill) => (
-            <SkillCard key={skill.id} skill={skill} />
+          {SKILLS.map((skill, i) => (
+            <SkillCard key={skill.id} skill={skill} onOpen={() => setDetail(i)} />
           ))}
 
           {deck && (
@@ -182,11 +185,18 @@ export function SkillsSection() {
 
       {/* CTA */}
       <div className="skills-cta">
-        <button className="skills-cta-btn">
+        <button type="button" className="skills-cta-btn" onClick={() => setDetail(0)}>
           {t('skills.cta')}
           <span className="skills-cta-arrow">→</span>
         </button>
       </div>
+
+      <SkillDetail
+        skills={SKILLS}
+        index={detail}
+        onIndexChange={setDetail}
+        onClose={() => setDetail(null)}
+      />
 
     </section>
   );

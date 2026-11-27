@@ -11,6 +11,12 @@ import aws from '../../assets/logos/aws.svg';
 import argocd from '../../assets/logos/argocd.svg';
 import grafana from '../../assets/logos/grafana.svg';
 import postgresql from '../../assets/logos/postgresql.svg';
+import sonarqube from '../../assets/logos/sonarqube.svg';
+// Official marks taken from each project's site; Debezium and MCP only publish
+// horizontal wordmarks, so these keep just the symbol.
+import keycloak from '../../assets/logos/keycloak.svg';
+import debezium from '../../assets/logos/debezium.svg';
+import mcp from '../../assets/logos/mcp.svg';
 
 /**
  * Logo image URLs per skill id. Combined skills (Docker · Jenkins) list several.
@@ -28,4 +34,8 @@ export const TECH_LOGO_ASSETS: Record<string, string[]> = {
   argocd: [argocd],
   grafana: [grafana],
   postgresql: [postgresql],
+  keycloak: [keycloak],
+  debezium: [debezium],
+  mcp: [mcp],
+  sonarqube: [sonarqube],
 };
