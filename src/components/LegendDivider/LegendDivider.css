@@ -8,7 +8,7 @@
   justify-content: center;
 }
 
-/* LINEAS */
+/* Lines */
 
 .legend-divider::before,
 .legend-divider::after {
@@ -32,7 +32,7 @@
     0 0 18px rgba(255, 180, 0, 0.35);
 }
 
-/* separación del rombo */
+/* Gap around the diamond */
 
 .legend-divider::before {
   margin-right: 10px;
@@ -58,7 +58,7 @@
   );
 }
 
-/* ROMBO CENTRAL */
+/* Centre diamond */
 
 .centerpiece {
   position: relative;
@@ -88,7 +88,7 @@
   animation: pulse 3s ease-in-out infinite;
 }
 
-/* marco exterior */
+/* Outer frame */
 
 .centerpiece::before {
   content: "";
@@ -101,7 +101,7 @@
     0 0 12px rgba(255, 170, 0, 0.2);
 }
 
-/* núcleo */
+/* Core */
 
 .core {
   width: 10px;
@@ -117,7 +117,7 @@
     0 0 50px rgba(255, 170, 0, 0.9);
 }
 
-/* animación */
+/* Animation */
 
 @keyframes pulse {
   0%,

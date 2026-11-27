@@ -1,8 +1,8 @@
 import React from 'react';
 
 interface ArcaneEyeBrowProps {
-  text: string;         // Variable obligatoria para el texto del componente
-  glowFactor?: number;  // Controla la intensidad del brillo (por defecto 1.2)
+  text: string;         // Label text
+  glowFactor?: number;  // Glow intensity (default 1.2)
 }
 
 export function ArcaneEyeBrow({ text, glowFactor = 1.2 }: ArcaneEyeBrowProps) {
@@ -11,7 +11,7 @@ export function ArcaneEyeBrow({ text, glowFactor = 1.2 }: ArcaneEyeBrowProps) {
       className="skills-eyebrow-container"
       style={{ '--glow-factor': glowFactor } as React.CSSProperties}
     >
-      {/* 1. Destello / Punto Brillante (Sparkle) */}
+      {/* 1. Sparkle */}
       <div className="eyebrow-sparkle-wrapper">
         <svg 
           className="eyebrow-sparkle" 
@@ -19,16 +19,16 @@ export function ArcaneEyeBrow({ text, glowFactor = 1.2 }: ArcaneEyeBrowProps) {
           fill="none" 
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Brillo de destello horizontal (efecto de lente sutil) */}
+          {/* Horizontal lens flare */}
           <ellipse cx="12" cy="12" rx="10" ry="1.5" fill="url(#lensFlare)" opacity="0.8" />
           
-          {/* Estrella de 4 puntas de alta definición */}
+          {/* Four-point star */}
           <path 
             d="M12 3C12 7.5 10 12 3 12C10 12 12 16.5 12 21C12 16.5 14 12 21 12C14 12 12 7.5 12 3Z" 
             fill="url(#sparkleGold)" 
           />
           
-          {/* Núcleo hiperbrillante blanco */}
+          {/* Bright white core */}
           <circle cx="12" cy="12" r="1.5" fill="#FFFFFF" className="sparkle-core" />
           
           <defs>
@@ -44,17 +44,17 @@ export function ArcaneEyeBrow({ text, glowFactor = 1.2 }: ArcaneEyeBrowProps) {
             </radialGradient>
           </defs>
         </svg>
-        {/* Halo de luz difusa detrás de la estrella */}
+        {/* Soft halo behind the star */}
         <div className="sparkle-glow-radial" />
       </div>
 
-      {/* 2. La Raya Dorada de Conexión */}
+      {/* 2. Golden connecting line */}
       <div className="eyebrow-gold-line" />
 
-      {/* 3. El Texto dinámico pasado por variable */}
+      {/* 3. Label */}
       <span className="eyebrow-label">{text}</span>
 
-      {/* Bloque CSS Puro encapsulado */}
+      {/* Component-scoped styles */}
       <style>{`
         .skills-eyebrow-container {
           display: inline-flex;
