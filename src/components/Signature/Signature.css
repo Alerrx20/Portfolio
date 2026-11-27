@@ -1,0 +1,28 @@
+.signature {
+  display: block;
+  overflow: visible;
+}
+
+.signature-text {
+  font-family: 'Mrs Saint Delafield', cursive;
+  font-size: 58px;
+}
+
+/* Hidden until it scrolls into view, then revealed like ink */
+.signature-ink {
+  clip-path: inset(0 100% 0 0);
+  filter: drop-shadow(0 0 6px rgba(232, 196, 106, 0.35));
+}
+
+.signature.is-signed .signature-ink {
+  animation: signature-write 1.8s cubic-bezier(0.55, 0.1, 0.35, 1) forwards;
+}
+
+@keyframes signature-write {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-ink { clip-path: none; }
+  .signature.is-signed .signature-ink { animation: none; }
+}

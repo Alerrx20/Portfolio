@@ -19,6 +19,11 @@ export interface DeckRect {
 
 export interface Deck {
   rect: DeckRect;
+  /**
+   * Re-measures the layout and re-stacks the waiting deck. Call it on resize
+   * (zoom changes the layout too); it updates `rect` in place.
+   */
+  relayout: () => void;
   /** Fans the deck into a spinning ring, then deals every card to its slot in random order. */
   shuffleAndDeal: (onDone?: () => void) => gsap.core.Timeline;
 }
@@ -31,17 +36,31 @@ export interface Deck {
  * columns (desktop, tablet, mobile).
  */
 export function gatherDeck(grid: HTMLElement, cards: HTMLElement[], onReady?: (deck: Deck) => void): Deck {
+  // Vertical deck position, relative to the grid: middle of its visible part
+  // when the deck appears. Kept on relayout so the deck does not jump around.
   const g = grid.getBoundingClientRect();
-  const first = cards[0].getBoundingClientRect();
-  const deckX = g.left + g.width / 2;
-  const deckY = (g.top + Math.min(g.bottom, window.innerHeight)) / 2;
+  const deckYAtStart = (g.top + Math.min(g.bottom, window.innerHeight)) / 2 - g.top;
 
-  // Offset from each card's slot to the deck centre.
-  const home = new Map<HTMLElement, { x: number; y: number }>();
-  cards.forEach((card) => {
-    const r = card.getBoundingClientRect();
-    home.set(card, { x: deckX - (r.left + r.width / 2), y: deckY - (r.top + r.height / 2) });
-  });
+  let home = new Map<HTMLElement, { x: number; y: number }>();
+  let cardW = 0;
+  let cardH = 0;
+  let rect: DeckRect = { left: 0, top: 0, width: 0, height: 0 };
+
+  // Offsets from each card's grid slot to the deck centre. offsetLeft/Top give
+  // the layout position and ignore transforms, so this works while the cards
+  // are already moved onto the deck.
+  const measure = () => {
+    cardW = cards[0].offsetWidth;
+    cardH = cards[0].offsetHeight;
+    const deckX = grid.clientWidth / 2;
+    const deckY = Math.min(Math.max(deckYAtStart, cardH / 2), grid.clientHeight - cardH / 2);
+    home = new Map(cards.map((card) => [card, {
+      x: deckX - (card.offsetLeft + card.offsetWidth / 2),
+      y: deckY - (card.offsetTop + card.offsetHeight / 2),
+    }]));
+    rect = { left: deckX - cardW / 2, top: deckY - cardH / 2, width: cardW, height: cardH };
+  };
+  measure();
 
   // `order[0]` is the top of the deck.
   const order = [...cards];
@@ -69,11 +88,11 @@ export function gatherDeck(grid: HTMLElement, cards: HTMLElement[], onReady?: (d
   stack(order);
 
   const deck: Deck = {
-    rect: {
-      left: deckX - g.left - first.width / 2,
-      top: deckY - g.top - first.height / 2,
-      width: first.width,
-      height: first.height,
+    rect,
+    relayout: () => {
+      measure();
+      stack(order);
+      deck.rect = rect;
     },
     shuffleAndDeal: (onDone) => {
       const tl = gsap.timeline({
@@ -85,8 +104,8 @@ export function gatherDeck(grid: HTMLElement, cards: HTMLElement[], onReady?: (d
 
       // 1. Ring: cards fan out from the deck into a spinning ellipse.
       const n = order.length;
-      const radiusX = first.width * 1.15;
-      const radiusY = first.width * 0.8;
+      const radiusX = cardW * 1.15;
+      const radiusY = cardW * 0.8;
       const ring = { open: 0, spin: 0 };
       const placeOnRing = () => {
         order.forEach((card, i) => {

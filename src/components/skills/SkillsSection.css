@@ -8,6 +8,9 @@
   padding: 80px 48px 100px;
   border-top: 1px solid var(--line);
   overflow: hidden;
+  /* The deck uses z-index 100+ to stack its cards; keep that inside the
+     section so it never paints over the fixed top bar (z-index 50). */
+  isolation: isolate;
 }
 
 .skills-section::before {
@@ -103,68 +106,155 @@
 .skills-legend {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   margin-top: 32px;
 }
 
-.legend-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+.skills-legend-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--fg-3);
 }
 
-.legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 3px;
+.legend-item {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 16px;
 }
-.legend-dot--legendary {
-  background: #f3d77a;
-  box-shadow: 0 0 10px rgba(243, 200, 80, 0.9);
+
+/* The gem SVG has empty padding around the shape: centre it in a fixed cell */
+.legend-gem {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
 }
-.legend-dot--epic {
-  background: #c45cff;
-  box-shadow: 0 0 10px rgba(196, 92, 255, 0.9);
-}
-.legend-dot--rare {
-  background: #5cd4ff;
-  box-shadow: 0 0 10px rgba(92, 212, 255, 0.9);
+
+.legend-gem svg {
+  margin: -16px;
 }
 
 .legend-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .legend-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--fg);
-  font-weight: 700;
+  color: var(--legend-color);
+  text-shadow: 0 0 14px var(--legend-glow);
 }
+
+.legend-item--legendary { --legend-color: #f3c54a; --legend-glow: rgba(243, 197, 74, 0.45); }
+.legend-item--epic      { --legend-color: #c45cff; --legend-glow: rgba(196, 92, 255, 0.45); }
+.legend-item--rare      { --legend-color: #4fb4ff; --legend-glow: rgba(79, 180, 255, 0.45); }
 
 .legend-desc {
   font-family: var(--display);
-  font-size: 11px;
-  color: var(--fg-3);
+  font-size: 13px;
   line-height: 1.4;
+  color: var(--fg-3);
 }
 
-/* Signature quote */
-.skills-signature {
-  margin-top: 40px;
+/* Quote card with signature */
+.skills-quote {
+  position: relative;
+  margin: 40px 0 0;
+  padding: 26px 24px 18px;
+  border: 1px solid rgba(243, 200, 80, 0.28);
+  border-radius: 8px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(243, 200, 80, 0.08) 0%, transparent 55%),
+    rgba(10, 8, 6, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+/* Glowing gold corners (top-right and bottom-left) */
+.skills-quote::before,
+.skills-quote::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+
+.skills-quote::before {
+  top: -1px;
+  right: -1px;
+  border-top: 1px solid #f3c54a;
+  border-right: 1px solid #f3c54a;
+  border-top-right-radius: 8px;
+  filter: drop-shadow(0 0 4px rgba(243, 197, 74, 0.8));
+}
+
+.skills-quote::after {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1px solid #f3c54a;
+  border-left: 1px solid #f3c54a;
+  border-bottom-left-radius: 8px;
+  filter: drop-shadow(0 0 4px rgba(243, 197, 74, 0.8));
+}
+
+.skills-quote-mark {
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1;
+  color: #f3c54a;
+}
+
+.skills-quote-text {
+  margin: 8px 0 0;
   font-family: var(--display);
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--fg-3);
-  font-style: italic;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--fg-2);
+}
+
+.skills-quote-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+/* Thin gold rule ending in a small diamond */
+.skills-quote-rule {
+  position: relative;
+  flex: 0 1 110px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(243, 197, 74, 0.7));
+}
+
+.skills-quote-rule::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #f3c54a;
+  background: #0a0806;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 6px rgba(243, 197, 74, 0.7);
+}
+
+.skills-quote-signature {
+  width: 150px;
+  flex-shrink: 0;
 }
 
 /* ── Grid (right column) ── */

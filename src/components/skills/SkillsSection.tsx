@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,6 +9,13 @@ import './SkillsSection.css';
 import GemIcon from '../GemIcon';
 import { ArcaneEyeBrow } from '../ArcaneEyeBrow';
 import { GoldenDivider } from '../GoldenDivider/GoldenDivider';
+import { Signature } from '../Signature/Signature';
+
+const LEGEND = [
+  { rarity: 'legendary', gem: 'gold' },
+  { rarity: 'epic', gem: 'purple' },
+  { rarity: 'rare', gem: 'blue' },
+] as const;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,6 +26,8 @@ export function SkillsSection() {
   const ctxRef     = useRef<gsap.Context | null>(null);
   // The deck waiting for a click (null while hidden, shuffling or dealt).
   const [deck, setDeck] = useState<Deck | null>(null);
+  // relayout() mutates deck.rect in place; this re-renders the button with it.
+  const [, bumpLayout] = useReducer((n: number) => n + 1, 0);
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -30,7 +39,7 @@ export function SkillsSection() {
     const ctx = gsap.context((self) => {
     // Title reveal
     gsap.fromTo(
-      title.querySelectorAll('.skills-eyebrow, .skills-title, .skills-subtitle, .skills-legend, .skills-signature'),
+      title.querySelectorAll('.skills-eyebrow, .skills-title, .skills-subtitle, .skills-legend, .skills-quote'),
       { y: 30, opacity: 0 },
       {
         y: 0,
@@ -72,6 +81,18 @@ export function SkillsSection() {
     };
   }, []);
 
+  // Zooming or resizing reflows the grid while the deck waits: re-stack it on
+  // the new layout and re-render so the click target follows.
+  useEffect(() => {
+    if (!deck) return;
+    const onResize = () => {
+      deck.relayout();
+      bumpLayout();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [deck]);
+
   const shuffle = () => {
     const ctx = ctxRef.current;
     const section = sectionRef.current;
@@ -106,35 +127,28 @@ export function SkillsSection() {
           <GoldenDivider />
 
           <div className="skills-legend">
-            <div className="legend-item">
-              {/* <div className="legend-dot legend-dot--legendary" /> */}
-              <GemIcon color="gold" size={100} />
-              <div className="legend-text">
-                <span className="legend-label">{t('skills.rarity.legendary')}</span>
-                <span className="legend-desc">{t('skills.rarityDesc.legendary')}</span>
+            <span className="skills-legend-title">{t('skills.rarityTitle')}</span>
+            {LEGEND.map(({ rarity, gem }) => (
+              <div key={rarity} className={`legend-item legend-item--${rarity}`}>
+                <span className="legend-gem" aria-hidden="true">
+                  <GemIcon color={gem} size={84} />
+                </span>
+                <div className="legend-text">
+                  <span className="legend-label">{t(`skills.rarity.${rarity}`)}</span>
+                  <span className="legend-desc">{t(`skills.rarityDesc.${rarity}`)}</span>
+                </div>
               </div>
-            </div>
-            <div className="legend-item">
-              {/* <div className="legend-dot legend-dot--epic" /> */}
-              <GemIcon color="purple" size={100} />
-              <div className="legend-text">
-                <span className="legend-label">{t('skills.rarity.epic')}</span>
-                <span className="legend-desc">{t('skills.rarityDesc.epic')}</span>
-              </div>
-            </div>
-            <div className="legend-item">
-              {/* <div className="legend-dot legend-dot--rare" /> */}
-              <GemIcon color="blue" size={100} />
-              <div className="legend-text">
-                <span className="legend-label">{t('skills.rarity.rare')}</span>
-                <span className="legend-desc">{t('skills.rarityDesc.rare')}</span>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <p className="skills-signature">
-            {t('skills.signature')}
-          </p>
+          <figure className="skills-quote">
+            <span className="skills-quote-mark" aria-hidden="true">“</span>
+            <blockquote className="skills-quote-text">{t('skills.signature')}</blockquote>
+            <figcaption className="skills-quote-footer">
+              <span className="skills-quote-rule" aria-hidden="true" />
+              <Signature className="skills-quote-signature" />
+            </figcaption>
+          </figure>
         </div>
 
         {/* Right column — card grid */}
