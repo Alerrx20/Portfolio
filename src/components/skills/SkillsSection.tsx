@@ -1,8 +1,9 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SkillCard } from './SkillCard';
 import { SKILLS } from './rarityConfig';
+import { gatherDeck, type Deck } from './dealCards';
 import './SkillsSection.css';
 import LegendDivider from '../LegendDivider/LegendDivider';
 import GemIcon from '../GemIcon';
@@ -15,6 +16,9 @@ export function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef    = useRef<HTMLDivElement>(null);
   const titleRef   = useRef<HTMLDivElement>(null);
+  const ctxRef     = useRef<gsap.Context | null>(null);
+  // The deck waiting for a click (null while hidden, shuffling or dealt).
+  const [deck, setDeck] = useState<Deck | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -22,6 +26,7 @@ export function SkillsSection() {
     const title   = titleRef.current;
     if (!section || !grid || !title) return;
 
+    const ctx = gsap.context((self) => {
     // Title reveal
     gsap.fromTo(
       title.querySelectorAll('.skills-eyebrow, .skills-title, .skills-subtitle, .skills-legend, .skills-signature'),
@@ -40,35 +45,40 @@ export function SkillsSection() {
       }
     );
 
-    // Card grid cinematic reveal
-    const cards = grid.querySelectorAll('.sc-wrap');
-    gsap.fromTo(
-      cards,
-      { y: 70, opacity: 0, filter: 'blur(10px)', scale: 0.92 },
-      {
-        y: 0,
-        opacity: 1,
-        filter: 'blur(0px)',
-        scale: 1,
-        duration: 0.85,
-        stagger: 0.07,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 82%',
-          once: true,
-          onEnter: () => {
-            // Trigger stat bar fill
-            section.classList.add('is-visible');
-          },
-        },
-      }
-    );
+    // Card grid: dealt from a deck. Stat bars fill once every card is down.
+    const cards = gsap.utils.toArray<HTMLElement>('.sk-card', grid);
+    const showStats = () => section.classList.add('is-visible');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(cards, { opacity: 1 });
+      showStats();
+      return;
+    }
+
+    ScrollTrigger.create({
+      trigger: grid,
+      start: 'top 65%',
+      once: true,
+      // Timelines created in callbacks must be added to the context to be reverted.
+      onEnter: () => self.add(() => gatherDeck(grid, cards, setDeck)),
+    });
+    }, section);
+    ctxRef.current = ctx;
 
     return () => {
-      ScrollTrigger.getAll().forEach(t => t.kill());
+      ctx.revert();
+      setDeck(null);
     };
   }, []);
+
+  const shuffle = () => {
+    const ctx = ctxRef.current;
+    const section = sectionRef.current;
+    if (!deck || !ctx || !section) return;
+    setDeck(null);
+    // Added to the context so it is reverted on unmount like everything else.
+    ctx.add(() => deck.shuffleAndDeal(() => section.classList.add('is-visible')));
+  };
 
   return (
     <section className="skills-section" ref={sectionRef}>
@@ -128,9 +138,29 @@ export function SkillsSection() {
 
         {/* Right column — card grid */}
         <div className="skills-grid" ref={gridRef}>
-          {/* {SKILLS.map((skill, i) => (
-            <SkillCard key={skill.id} skill={skill} index={i} />
-          ))} */}
+          {SKILLS.map((skill) => (
+            <SkillCard key={skill.id} skill={skill} />
+          ))}
+
+          {deck && (
+            <button
+              type="button"
+              className="skills-deck-btn"
+              style={{
+                left: deck.rect.left,
+                top: deck.rect.top,
+                width: deck.rect.width,
+                height: deck.rect.height,
+              }}
+              onClick={shuffle}
+              aria-label="Mostrar las cartas de tecnologías"
+            >
+              <span className="skills-deck-hint">
+                <span className="skills-deck-hint-icon" aria-hidden="true">✦</span>
+                Mostrar tecnologías
+              </span>
+            </button>
+          )}
         </div>
 
       </div>

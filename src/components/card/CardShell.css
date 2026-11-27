@@ -1,0 +1,13 @@
+/*
+ * Shared card shell. Perspective is set by each consumer (stage size differs).
+ * Pointer variables written by useCardPhysics on .card-shell:
+ *   --nx, --ny  (-1..1)   --px, --py  (0..100)   --hover  (0..1)
+ */
+.card-shell {
+  position: relative;
+}
+
+.card-shell__tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}

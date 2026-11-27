@@ -166,8 +166,8 @@
     transparent 70%);
   pointer-events: none; mix-blend-mode: screen;
   opacity: 0.65;
-  transform: translateX(var(--sheen-x, 0%));
-  transition: transform 200ms ease-out, opacity 300ms;
+  transform: translateX(calc(var(--nx, 0) * 30%));
+  transition: opacity 300ms;
 }
 .card-foil {
   position: absolute; inset: 0;

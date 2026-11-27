@@ -1,5 +1,5 @@
-import { useRef, useEffect } from 'react';
 import { BrandMark } from '../BrandMark';
+import { CardShell } from '../card';
 import './SlabCard.css';
 
 function QRMini() {
@@ -42,51 +42,17 @@ function Barcode() {
 }
 
 export function SlabCard() {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const slabRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    const slab = slabRef.current;
-    if (!stage || !slab) return;
-
-    let rafId: number;
-    const target = { rx: 6, ry: -5 };
-    const cur = { rx: 6, ry: -5 };
-
-    const tick = () => {
-      cur.rx += (target.rx - cur.rx) * 0.12;
-      cur.ry += (target.ry - cur.ry) * 0.12;
-      slab.style.transform = `rotateX(${cur.rx}deg) rotateY(${cur.ry}deg)`;
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-
-    const onMove = (e: MouseEvent) => {
-      const rect = stage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      target.ry = -nx * 18 - 2;
-      target.rx = ny * 10 + 4;
-      const sheen = slab.querySelector<HTMLElement>('.card-sheen');
-      if (sheen) sheen.style.setProperty('--sheen-x', `${nx * 60}%`);
-    };
-    const onLeave = () => { target.rx = 6; target.ry = -5; };
-
-    stage.addEventListener('mousemove', onMove);
-    stage.addEventListener('mouseleave', onLeave);
-    return () => {
-      cancelAnimationFrame(rafId);
-      stage.removeEventListener('mousemove', onMove);
-      stage.removeEventListener('mouseleave', onLeave);
-    };
-  }, []);
-
   return (
-    <div className="slab-stage" ref={stageRef}>
-      <div className="key-light" />
-      <div className="floor-glow" />
-      <div className="slab" ref={slabRef}>
+    <CardShell
+      className="slab-stage"
+      tiltClassName="slab"
+      // Rests slightly turned and faces the pointer (negative strength).
+      physics={{ rest: { x: 6, y: -5 }, strength: { x: -5, y: -9 } }}
+      outside={<>
+        <div className="key-light" />
+        <div className="floor-glow" />
+      </>}
+    >
         <div className="shell" />
         <div className="slab-inner">
           {/* Holo top strip */}
@@ -116,7 +82,6 @@ export function SlabCard() {
             <div className="card-foil" />
           </div>
         </div>
-      </div>
-    </div>
+    </CardShell>
   );
 }

@@ -1,163 +1,111 @@
-import { useRef } from 'react';
-import { useCardTilt } from './useCardTilt';
-import { getTechLogo } from './TechLogos';
+import type { CSSProperties } from 'react';
+import { AstralBackground, CardShell, type ClearZone } from '../card';
+import { BrandMark } from '../BrandMark';
+import { TechLogo } from './TechLogo';
+import { CardFrame } from './CardFrame';
+import { ChipIconView } from './ChipIcons';
 import { RARITY_CONFIG, type SkillData } from './rarityConfig';
+import './SkillCard.css';
+
+// Keep stars away from the logo and the text panels (100×160 card units).
+const CLEAR_ZONES: ClearZone[] = [
+  { x: 50, y: 53, r: 20 },
+  { x: 28, y: 107, r: 15 }, { x: 50, y: 107, r: 15 }, { x: 72, y: 107, r: 15 },
+  { x: 25, y: 136, r: 11 }, { x: 50, y: 136, r: 11 }, { x: 75, y: 136, r: 11 },
+];
 
 interface Props {
   skill: SkillData;
-  index: number;
 }
 
-export function SkillCard({ skill, index }: Props) {
-  const { wrapRef, holoRef, glowRef, onMouseMove, onMouseLeave } = useCardTilt(13);
-  const barRefs = useRef<HTMLDivElement[]>([]);
+export function SkillCard({ skill }: Props) {
   const cfg = RARITY_CONFIG[skill.rarity];
+  // Longest word drives the title size so single long words never overflow.
+  const longestWord = Math.max(...skill.title.split(/\s+/).map(w => w.length));
 
   return (
-    <div
-      className={`sc-wrap sc-wrap--${skill.rarity}`}
+    <CardShell
+      className={`sk-card sk-card--${skill.rarity}`}
       style={{
         '--rc': cfg.color,
         '--rc-rgb': cfg.colorRgb,
         '--rc-glow': cfg.glow,
-        '--rc-glow-s': cfg.glowStrong,
-        '--rc-aura': cfg.aura,
-      } as React.CSSProperties}
+        '--brand': skill.brand,
+        '--word-len': longestWord,
+      } as CSSProperties}
+      floatClassName="sk-float"
+      tiltClassName="sk-tilt"
+      physics={{ strength: { x: 12, y: 12 } }}
+      outside={<div className="sk-ambient" />}
     >
-      {/* Ambient glow behind card */}
-      <div className="sc-ambient" ref={glowRef} />
+      <article className="sk-face" aria-label={`${skill.title} — ${skill.category}, ${cfg.label}`}>
+        {/* Background: brand aura + astral plane */}
+        <div className="sk-bg" />
+        <AstralBackground seed={skill.id} clearZones={CLEAR_ZONES} />
+        <div className="sk-foil" />
+        <div className="sk-edge" />
+        <div className="sk-glare" />
 
-      {/* Rotating border ring (outside card face) */}
-      <div className="sc-border-ring" />
+        <CardFrame />
 
-      {/* Static inner border */}
-      <div className="sc-border-static" />
-
-      {/* Float layer (CSS) — isolated from GSAP tilt target */}
-      <div className={`sc-floater sc-floater--${skill.rarity}`}>
-
-      {/* 3D tilt container */}
-      <div
-        className="sc-tilt"
-        ref={wrapRef}
-        onMouseMove={onMouseMove}
-        onMouseLeave={onMouseLeave}
-      >
-        {/* Card face */}
-        <div className="sc-face">
-
-          {/* Layer 1: background texture */}
-          <div className="sc-bg" />
-
-          {/* Layer 2: noise overlay */}
-          <div className="sc-noise" />
-
-          {/* Layer 3: holographic foil (mouse-driven) */}
-          <div className="sc-holo" ref={holoRef} />
-
-          {/* Layer 4: edge vignette */}
-          <div className="sc-vignette" />
-
-          {/* Corner runes */}
-          <Corner pos="tl" />
-          <Corner pos="tr" />
-          <Corner pos="bl" />
-          <Corner pos="br" />
-
-          {/* Scan line */}
-          <div className="sc-scanline" />
-
-          {/* ── CONTENT ── */}
-
-          {/* Header row */}
-          <div className="sc-header">
-            <span className="sc-id">#{String(index + 1).padStart(3, '0')}</span>
-            <span className={`sc-badge sc-badge--${skill.rarity}`}>
-              <span className="sc-badge-symbol">{cfg.symbol}</span>
-              {cfg.label}
-            </span>
-          </div>
-
-          {/* Logo zone */}
-          <div className="sc-logo-zone">
-            <div className="sc-logo-aura" />
-            <div className="sc-logo-ring" />
-            <div className="sc-logo-icon">
-              {getTechLogo(skill.id, 48)}
-            </div>
-          </div>
-
-          {/* Info block */}
-          <div className="sc-info">
-            <div className="sc-category">{skill.category}</div>
-            <div className="sc-sep">
-              <div className="sc-sep-line" />
-              <div className="sc-sep-dot" />
-              <div className="sc-sep-line" />
-            </div>
-            <div className="sc-title">{skill.title}</div>
-
-            {/* Stats */}
-            <div className="sc-stats">
-              {skill.stats.map((s, i) => (
-                <div key={s.label} className="sc-stat">
-                  <div className="sc-stat-meta">
-                    <span className="sc-stat-label">{s.label}</span>
-                    <span className="sc-stat-val">{s.value}</span>
-                  </div>
-                  <div className="sc-stat-track">
-                    <div
-                      className="sc-stat-fill"
-                      ref={el => { if (el) barRefs.current[i] = el; }}
-                      style={{ '--bar-w': `${s.value}%` } as React.CSSProperties}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="sc-footer">
-            <span className="sc-series">{skill.series}</span>
-            <span className="sc-power">
-              <span className="sc-power-label">PWR</span>
-              {skill.power}
-            </span>
-          </div>
-
+        {/* Rarity banner */}
+        <div className="sk-banner">
+          <span className="sk-banner-icon" aria-hidden="true">
+            {cfg.crown ? <Crown /> : <Diamond />}
+          </span>
+          {cfg.label}
         </div>
+
+        {/* Art: logo with orbital rings */}
+        <div className="sk-art">
+          <div className="sk-aura" />
+          <svg className="sk-orbits" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <ellipse cx="50" cy="50" rx="46" ry="16" transform="rotate(-18 50 50)" />
+            <ellipse cx="50" cy="50" rx="44" ry="14" transform="rotate(22 50 50)" />
+          </svg>
+          <div className="sk-logo"><TechLogo id={skill.id} /></div>
+        </div>
+
+        {/* Title plate */}
+        <div className="sk-plate">
+          <h3 className="sk-title">{skill.title}</h3>
+          <p className="sk-category">{skill.category}</p>
+        </div>
+
+        {/* Bottom chips */}
+        <div className="sk-chips">
+          {skill.chips.map((icon, i) => (
+            <div key={i} className="sk-chip">
+              <ChipIconView icon={icon} skillId={skill.id} />
+            </div>
+          ))}
+          <div className="sk-chip sk-chip--stat">
+            {skill.yearsExp ? (
+              <><strong>{skill.yearsExp}</strong><span>YRS EXP</span></>
+            ) : (
+              <><strong>{skill.power}</strong><span>PWR</span></>
+            )}
+          </div>
+        </div>
+      </article>
+
+      {/* Card back — visible while the card is face down in the deck */}
+      <div className="sk-back" aria-hidden="true">
+        <div className="sk-back-rings" />
+        <div className="sk-back-emblem"><BrandMark size={30} color="#e8c46a" /></div>
       </div>
-      </div>{/* /sc-floater */}
-    </div>
+    </CardShell>
   );
 }
 
-function Corner({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
+function Crown() {
   return (
-    <div className={`sc-corner sc-corner--${pos}`}>
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-        {pos === 'tl' && <>
-          <line x1="1" y1="1" x2="13" y2="1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <line x1="1" y1="1" x2="1" y2="13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <rect x="3" y="3" width="3" height="3" stroke="currentColor" strokeWidth="1"/>
-        </>}
-        {pos === 'tr' && <>
-          <line x1="1" y1="1" x2="13" y2="1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <line x1="13" y1="1" x2="13" y2="13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <rect x="8" y="3" width="3" height="3" stroke="currentColor" strokeWidth="1"/>
-        </>}
-        {pos === 'bl' && <>
-          <line x1="1" y1="13" x2="1" y2="1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <line x1="1" y1="13" x2="13" y2="13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <rect x="3" y="8" width="3" height="3" stroke="currentColor" strokeWidth="1"/>
-        </>}
-        {pos === 'br' && <>
-          <line x1="13" y1="1" x2="13" y2="13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <line x1="1" y1="13" x2="13" y2="13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <rect x="8" y="8" width="3" height="3" stroke="currentColor" strokeWidth="1"/>
-        </>}
-      </svg>
-    </div>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" /></svg>
+  );
+}
+
+function Diamond() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 9-8 9-8-9z" /></svg>
   );
 }
