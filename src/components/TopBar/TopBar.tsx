@@ -25,23 +25,23 @@ export function TopBar({ active, onNav }: TopBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeItemRef = useRef<HTMLSpanElement>(null);
   
-  // Coordenadas para la cápsula de fondo deslizante
+  // Position and size of the sliding golden capsule
   const [indicatorCoords, setIndicatorCoords] = useState<{ left: number; width: number; opacity: number }>({
     left: 0,
     width: 0,
     opacity: 0
   });
 
-  // Efecto para calcular y deslizar el fondo dorado de forma ultra fluida
+  // Measure the active item and move the golden capsule under it
   useEffect(() => {
+    const activeEl = activeItemRef.current;
+    const containerEl = containerRef.current;
+
     const updateIndicator = () => {
-      const activeEl = activeItemRef.current;
-      const containerEl = containerRef.current;
-      
       if (activeEl && containerEl) {
         const activeRect = activeEl.getBoundingClientRect();
         const containerRect = containerEl.getBoundingClientRect();
-        
+
         setIndicatorCoords({
           left: activeRect.left - containerRect.left,
           width: activeRect.width,
@@ -52,20 +52,21 @@ export function TopBar({ active, onNav }: TopBarProps) {
       }
     };
 
-    // Pequeño retardo para asegurar que el DOM y las fuentes estén listas
-    const timer = setTimeout(updateIndicator, 50);
-    window.addEventListener('resize', updateIndicator);
-    
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', updateIndicator);
-    };
+    updateIndicator();
+
+    // Re-measure whenever the nav or the active item changes size: a new
+    // language ("HOME" → "INICIO"), fonts finishing loading or a window resize.
+    const observer = new ResizeObserver(updateIndicator);
+    if (containerEl) observer.observe(containerEl);
+    if (activeEl) observer.observe(activeEl);
+
+    return () => observer.disconnect();
   }, [active]);
 
   return (
     <>
       <header className="topbar">
-        {/* Bloque Izquierdo: Logotipo */}
+        {/* Brand */}
         <div className="brand-block">
           <span className="brand-mark">
             <BrandMark />
@@ -76,9 +77,9 @@ export function TopBar({ active, onNav }: TopBarProps) {
           </div>
         </div>
 
-        {/* Bloque Central: Navegación de Alta Gama */}
+        {/* Main navigation */}
         <nav className="nav-center" ref={containerRef}>
-          {/* Indicador Deslizante Físico */}
+          {/* Sliding capsule behind the active item */}
           <div 
             className="nav-sliding-indicator"
             style={{
@@ -102,15 +103,13 @@ export function TopBar({ active, onNav }: TopBarProps) {
                   setMobileMenuOpen(false);
                 }}
               >
-                {/* Borde exterior sutil */}
                 <span className="nav-item-border" />
                 
-                {/* Botón de texto */}
                 <span className={`nav-item${isActive ? ' active' : ''}`}>
                   {t(NAV_LABELS[item])}
                 </span>
                 
-                {/* Efectos de Iluminación individual al pasar el cursor */}
+                {/* Per-item hover light effects */}
                 <span className="nav-glow-line" />
                 <span className="nav-flare" />
                 <span className="nav-ambient-glow" />
@@ -119,7 +118,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
           })}
         </nav>
 
-        {/* Bloque Derecho: Estado de Disponibilidad & Botón de Acción */}
+        {/* Language, availability status and CTA */}
         <div className="nav-right">
           <LanguageSwitch className="nav-lang" />
 
@@ -131,7 +130,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
             <span className="status-text">{t('topbar.openToWork')}</span>
           </span>
           
-          {/* Botón CTA con efecto Shimmer (Brillo metálico) */}
+          {/* CTA with metallic shimmer */}
           <span className="nav-cta-wrapper group">
             <span className="nav-cta-border" />
             <button className="nav-cta">
@@ -143,7 +142,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
             <span className="nav-cta-flare" />
           </span>
 
-          {/* Botón de Menú Móvil (Hamburguesa) */}
+          {/* Mobile menu (hamburger) button */}
           <button 
             className={`mobile-menu-btn ${mobileMenuOpen ? 'open' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -156,7 +155,7 @@ export function TopBar({ active, onNav }: TopBarProps) {
         </div>
       </header>
 
-      {/* Menú Lateral Desplegable para Móviles */}
+      {/* Mobile side drawer */}
       <div className={`mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)} />
         <div className="mobile-drawer-content">
